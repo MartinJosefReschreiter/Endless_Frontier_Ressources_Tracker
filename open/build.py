@@ -4,9 +4,11 @@
 Usage:
     python3 open/build.py <folder with the artifact's files> [output folder]
 
-The input folder holds the files exported from the claude.ai artifact:
-index.html plus the data files (atk-data.js, wsv-data.js, bingo-data.js,
-relic-data.js, fossil-data.js, unit-img.js). The output folder (default: dist/)
+The input folder holds either the single-file export of the claude.ai artifact
+(index.html plus atk-data.js, wsv-data.js, bingo-data.js, relic-data.js,
+fossil-data.js, unit-img.js) or the split layout from tools/split_artifact.py
+(index.html plus css/, js/, data/). In both, the adapter tag goes before the
+first <script> in index.html (in the split layout: before js/overlay.js). The output folder (default: dist/)
 gets the same files, with claude-adapter.js loaded before the tracker's own
 scripts, and the vendored Anthropic SDK next to it.
 
@@ -43,8 +45,14 @@ def main() -> int:
 
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")
+    # Copy everything else as-is: works for the single-file export (data files
+    # next to index.html) and for the split layout (css/, js/, data/ folders).
     for f in src.iterdir():
-        if f.is_file() and f.name != "index.html":
+        if f.name == "index.html" or f.name.startswith("."):
+            continue
+        if f.is_dir():
+            shutil.copytree(f, out / f.name, dirs_exist_ok=True)
+        else:
             shutil.copy2(f, out / f.name)
     shutil.copy2(HERE / "claude-adapter.js", out / "claude-adapter.js")
     (out / "vendor").mkdir(exist_ok=True)
