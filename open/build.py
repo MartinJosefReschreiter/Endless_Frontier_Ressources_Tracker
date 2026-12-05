@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Build the open (standalone) version of the tracker.
+
+Usage:
+    python3 open/build.py <folder with the artifact's files> [output folder]
+
+The input folder holds the files exported from the claude.ai artifact:
+index.html plus the data files (atk-data.js, wsv-data.js, bingo-data.js,
+relic-data.js, fossil-data.js, unit-img.js). The output folder (default: dist/)
+gets the same files, with claude-adapter.js loaded before the tracker's own
+scripts, and the vendored Anthropic SDK next to it.
+
+The claude.ai artifact itself is not touched.
+"""
+import pathlib
+import shutil
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+TAG = '<script src="claude-adapter.js"></script>\n'
+
+
+def main() -> int:
+    if len(sys.argv) < 2:
+        print(__doc__)
+        return 2
+    src = pathlib.Path(sys.argv[1]).resolve()
+    out = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "dist").resolve()
+    page = src / "index.html"
+    if not page.is_file():
+        print(f"missing {page}")
+        return 1
+
+    html = page.read_text(encoding="utf-8")
+    if TAG.strip() in html:
+        print("index.html already loads the adapter")
+    else:
+        i = html.find("<script")
+        if i < 0:
+            print("no <script> found in index.html")
+            return 1
+        html = html[:i] + TAG + html[i:]
+
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(html, encoding="utf-8")
+    for f in src.iterdir():
+        if f.is_file() and f.name != "index.html":
+            shutil.copy2(f, out / f.name)
+    shutil.copy2(HERE / "claude-adapter.js", out / "claude-adapter.js")
+    (out / "vendor").mkdir(exist_ok=True)
+    for f in (HERE / "vendor").iterdir():
+        shutil.copy2(f, out / "vendor" / f.name)
+    print(f"built {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
