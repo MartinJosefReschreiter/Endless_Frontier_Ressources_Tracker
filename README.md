@@ -1,4 +1,16 @@
 # Endless_Frontier_Ressources_Tracker
+
+## ⬇️ Herunterladen und starten
+
+**[Tracker als ZIP herunterladen](https://github.com/MartinJosefReschreiter/Endless_Frontier_Ressources_Tracker/releases/latest/download/Endless-Frontier-Tracker.zip)**
+
+1. ZIP herunterladen und entpacken.
+2. Im entpackten Ordner auf `index.html` doppelklicken. Der Tracker öffnet sich in deinem Standard-Browser.
+
+Ohne Download geht es auch direkt im Browser: **[Tracker online öffnen](https://martinjosefreschreiter.github.io/Endless_Frontier_Ressources_Tracker/)**
+
+Deine Einträge bleiben nur in deinem Browser gespeichert. Screenshots lesen geht außerhalb von claude.ai nur mit einem eigenen Anthropic-API-Schlüssel (Einstellungen), sonst trägst du die Werte von Hand ein.
+
 A 25-language companion tracker for Endless Frontier 2: log resources, track waves and medals from screenshots (charts, 24h forecast), practice relic forging, follow event guides, and simulate battles with a built-in attack calculator. Owners/VIPs sync via artifact storage; guests save locally.
 This is a single-page companion app for the mobile game Endless Frontier 2, built as a published artifact. It is available in 25 languages (German is the source language and the only legally binding one for the terms). Everything is open to all users. The login only decides where data is stored: the owner and VIPs save to the artifact's storage, so their data follows them across devices, while guests save locally in the browser.
 

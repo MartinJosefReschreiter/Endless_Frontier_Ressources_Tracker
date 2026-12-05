@@ -1,0 +1,59 @@
+# Baut die Offline-Version des Trackers bei jedem Push auf main:
+#  - ZIP zum Herunterladen als GitHub-Release "download"
+#  - Online-Version auf GitHub Pages
+name: Download und Online-Version
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Offline-Version bauen
+        run: |
+          mkdir -p build/src
+          cp index.html *.js build/src/
+          python3 open/build.py build/src "build/Endless-Frontier-Tracker"
+          cp open/LIESMICH.txt "build/Endless-Frontier-Tracker/"
+          cd build && zip -qr Endless-Frontier-Tracker.zip Endless-Frontier-Tracker
+
+      - name: ZIP als Release "download" veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete download --cleanup-tag --yes || true
+          gh release create download build/Endless-Frontier-Tracker.zip \
+            --target "$GITHUB_SHA" --latest \
+            --title "Endless Frontier Tracker zum Herunterladen" \
+            --notes "ZIP herunterladen, entpacken und index.html doppelklicken. Gebaut aus ${GITHUB_SHA::7}."
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/Endless-Frontier-Tracker
+
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    # Bis GitHub Pages in den Repo-Einstellungen aktiviert ist (Quelle: GitHub Actions),
+    # schlägt nur dieser Schritt fehl; der ZIP-Download funktioniert trotzdem.
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
