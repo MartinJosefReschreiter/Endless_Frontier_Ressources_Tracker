@@ -14,6 +14,7 @@ scripts, and the vendored Anthropic SDK next to it.
 
 The claude.ai artifact itself is not touched.
 """
+import json
 import pathlib
 import shutil
 import sys
@@ -58,6 +59,11 @@ def main() -> int:
     (out / "vendor").mkdir(exist_ok=True)
     for f in (HERE / "vendor").iterdir():
         shutil.copy2(f, out / "vendor" / f.name)
+    # Classic-script copy of the SDK for pages opened from disk (file://), where
+    # module imports are blocked. claude-adapter.js only loads it as a fallback.
+    sdk = (HERE / "vendor" / "anthropic-sdk.mjs").read_text(encoding="utf-8")
+    (out / "vendor" / "anthropic-sdk.js").write_text(
+        "window.__EFRT_SDK_SRC=" + json.dumps(sdk) + ";\n", encoding="utf-8")
     print(f"built {out}")
     return 0
 

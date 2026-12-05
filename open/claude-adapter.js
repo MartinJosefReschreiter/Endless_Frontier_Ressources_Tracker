@@ -32,7 +32,27 @@
   var EFFORT = { quick: "low", "default": "medium", complex: "high" };
   var MAX_IMAGES = 20;                 // per request; the tracker splits larger batches
   var MAX_EDGE = 1600;                 // px; larger screenshots are scaled down before sending
-  var SDK_URL = new URL("vendor/anthropic-sdk.mjs", document.currentScript && document.currentScript.src || location.href).href;
+  var BASE = document.currentScript && document.currentScript.src || location.href;
+  var SDK_URL = new URL("vendor/anthropic-sdk.mjs", BASE).href;
+  // Opened from disk (file://), browsers refuse to import a module file. build.py also writes
+  // vendor/anthropic-sdk.js, a classic script holding the same SDK source as a string; it is
+  // loaded only then, and the module is imported from a blob: URL instead.
+  var SDK_CLASSIC = new URL("vendor/anthropic-sdk.js", BASE).href;
+  function loadSdk() {
+    return import(SDK_URL).catch(function (e) {
+      return new Promise(function (ok, no) {
+        if (window.__EFRT_SDK_SRC) return ok();
+        var s = document.createElement("script");
+        s.src = SDK_CLASSIC;
+        s.onload = ok;
+        s.onerror = function () { no(e); };
+        document.head.appendChild(s);
+      }).then(function () {
+        var u = URL.createObjectURL(new Blob([window.__EFRT_SDK_SRC], { type: "text/javascript" }));
+        return import(u);
+      });
+    });
+  }
 
   var ls = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -50,7 +70,7 @@
     var k = apiKey();
     if (!clientP || clientKey !== k) {
       clientKey = k;
-      clientP = import(SDK_URL).then(function (m) {
+      clientP = loadSdk().then(function (m) {
         return new m.Anthropic({ apiKey: k, dangerouslyAllowBrowser: true, maxRetries: 2 });
       });
     }

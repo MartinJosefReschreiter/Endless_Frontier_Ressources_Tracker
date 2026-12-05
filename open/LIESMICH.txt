@@ -1,0 +1,21 @@
+Endless Frontier Ressourcen Tracker – Offline-Version
+=====================================================
+
+So startest du den Tracker:
+
+1. Entpacke diese ZIP-Datei (Rechtsklick -> "Alle extrahieren" bzw. Doppelklick am Mac).
+2. Öffne den entpackten Ordner.
+3. Doppelklicke auf "index.html".
+   Der Tracker öffnet sich automatisch in deinem Standard-Browser
+   (Chrome, Edge, Firefox, Safari …).
+
+Gut zu wissen:
+- Deine Einträge werden nur in diesem Browser auf diesem Gerät gespeichert.
+  Mache ab und zu ein Backup (Einstellungen -> Export).
+- Für Diagramme und Schriften braucht der Tracker eine Internetverbindung.
+- Screenshots lesen funktioniert nur mit einem eigenen Anthropic-API-Schlüssel
+  (Einstellungen). Ohne Schlüssel trägst du die Werte von Hand ein.
+- Lass alle Dateien im selben Ordner, sonst fehlen Bilder und Daten.
+
+English: unzip, open the folder, double-click "index.html".
+It opens in your default browser.

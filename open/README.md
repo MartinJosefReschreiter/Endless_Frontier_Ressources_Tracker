@@ -22,8 +22,13 @@ python3 open/build.py <folder with the artifact's files> [dist]
 
 The input folder holds the artifact's `index.html` and its data files. The build copies them,
 adds `<script src="claude-adapter.js">` before the tracker's first script, and copies the
-vendored SDK. Serve `dist/` from any static host, such as GitHub Pages. Opening it as a `file://` URL will not work,
-because the data files and the SDK are loaded by URL.
+vendored SDK. Serve `dist/` from any static host, such as GitHub Pages, or open `dist/index.html`
+straight from disk. On `file://` pages browsers block module imports, so the build also writes
+`vendor/anthropic-sdk.js` (the same SDK as a string in a classic script); the adapter loads it
+only when the normal import fails and imports the SDK from a `blob:` URL instead.
+
+The workflow `.github/workflows/release.yml` runs this build on every push to `main`, publishes
+`Endless-Frontier-Tracker.zip` as the release `download`, and deploys the same folder to GitHub Pages.
 
 ## Screenshot reading with your own key
 
