@@ -34,5 +34,3 @@ This is a single-page companion app for the mobile game Endless Frontier 2, buil
 - Every change gets a changelog entry in German and English with a version number, and the current version is 6.52.1.
 - After each update there is a short update lock screen for guests and VIPs, while the owner can preview the result.
 - Terms (AGB), privacy policy and imprint are fully translated into all 25 languages, worded the same in each, and were updated to the state of 04.12.2026.
-
-I changed nothing in the artifact.
